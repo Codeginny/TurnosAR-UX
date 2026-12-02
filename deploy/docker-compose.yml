@@ -1,0 +1,41 @@
+# Demo completa de TurnosAR: PostgreSQL + API + frontend. En Coolify: "Docker Compose" con este archivo.
+# La base se crea con esquema.sql y la API carga los datos de demostración la primera vez.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: turnosar
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?definí DB_PASSWORD}
+      POSTGRES_DB: turnosar
+    volumes:
+      - datos:/var/lib/postgresql/data
+      - ./esquema.sql:/docker-entrypoint-initdb.d/01-esquema.sql:ro
+
+  server:
+    build:
+      context: ../server
+      dockerfile: ../deploy/server.Dockerfile
+      additional_contexts:
+        deploy: .
+    restart: always
+    environment:
+      DATABASE_URL: postgresql://turnosar:${DB_PASSWORD}@db:5432/turnosar
+      DB_SSL: "false"
+      JWT_SECRET: ${JWT_SECRET:?definí JWT_SECRET}
+      REFRESH_TOKEN_SECRET: ${REFRESH_TOKEN_SECRET:?definí REFRESH_TOKEN_SECRET}
+    depends_on: [db]
+
+  web:
+    build:
+      context: ../client
+      dockerfile: ../deploy/web.Dockerfile
+      additional_contexts:
+        deploy: .
+    restart: always
+    depends_on: [server]
+    ports:
+      - "80"
+
+volumes:
+  datos:

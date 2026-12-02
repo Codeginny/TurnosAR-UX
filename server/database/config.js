@@ -4,9 +4,7 @@ require('dotenv').config({ path: path.join(__dirname, '../.env') }); // <-- Agre
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: {
-    rejectUnauthorized: false,
-  },
+  ssl: process.env.DB_SSL === 'false' ? false : { rejectUnauthorized: false },
   // Opcional: Aumentar el tiempo de espera si la red está lenta
   connectionTimeoutMillis: 10000, 
 });
